@@ -1,10 +1,133 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.image.Image?>
 <?import javafx.scene.layout.*?>
 
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="cl.duoc.rentadeequipos.controller.ArriendoController"
+            prefWidth="1180" prefHeight="790" styleClass="fondo">
 
-<BorderPane fx:controller="cl.duoc.rentadeequipos.controller.ArriendoController" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1">
+   <top>
+      <VBox styleClass="encabezado" spacing="0">
+         <StackPane prefHeight="145">
+            <ImageView fitWidth="1180" fitHeight="145" preserveRatio="false" opacity="0.95">
+               <image><Image url="@../images/banner-outdoor.png"/></image>
+            </ImageView>
+            <VBox alignment="CENTER_LEFT" spacing="4" StackPane.alignment="CENTER_LEFT">
+               <padding><Insets left="48"/></padding>
+               <Label text="Renta de Equipos" styleClass="titulo"/>
+               <Label text="Camping &amp; Outdoor" styleClass="subtitulo"/>
+            </VBox>
+         </StackPane>
+         <Region prefHeight="5" styleClass="linea-verde"/>
+      </VBox>
+   </top>
+
    <center>
-      <Pane prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER" />
+      <HBox spacing="16">
+         <padding><Insets top="18" right="18" bottom="12" left="18"/></padding>
+
+         <VBox prefWidth="340" spacing="0" styleClass="panel">
+            <Label text="Nuevo Arriendo" styleClass="barra-panel"/>
+            <VBox spacing="7">
+               <padding><Insets top="12" right="14" bottom="12" left="14"/></padding>
+
+               <Label text="ID Arriendo" styleClass="etiqueta"/>
+               <TextField fx:id="txtCodigo" promptText="Se genera automáticamente" editable="false"/>
+
+               <Label text="Cliente" styleClass="etiqueta"/>
+               <ComboBox fx:id="comboCliente" promptText="Seleccionar cliente" maxWidth="Infinity"/>
+
+               <Label text="Tipo de Equipo" styleClass="etiqueta"/>
+               <ComboBox fx:id="comboTipo" promptText="Seleccionar tipo" maxWidth="Infinity"/>
+
+               <Label text="Marca" styleClass="etiqueta"/>
+               <TextField fx:id="txtMarca" promptText="Ingrese marca"/>
+
+               <Label text="Modelo" styleClass="etiqueta"/>
+               <TextField fx:id="txtModelo" promptText="Ingrese modelo"/>
+
+               <Label text="Fecha Inicio" styleClass="etiqueta"/>
+               <DatePicker fx:id="fechaInicio" promptText="Seleccione fecha" maxWidth="Infinity"/>
+
+               <Label text="Fecha Término" styleClass="etiqueta"/>
+               <DatePicker fx:id="fechaTermino" promptText="Seleccione fecha" maxWidth="Infinity"/>
+
+               <VBox spacing="7" styleClass="detalle-panel">
+                  <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+                  <Label text="Detalles según tipo" styleClass="detalle-titulo"/>
+                  <VBox fx:id="boxBicicleta" spacing="5" visible="false" managed="false">
+                     <Label text="Talla de marco"/>
+                     <ComboBox fx:id="comboTallaMarco" promptText="Seleccionar talla" maxWidth="Infinity"/>
+                     <Label text="Tipo de bicicleta"/>
+                     <ComboBox fx:id="comboTipoBicicleta" promptText="Seleccionar tipo" maxWidth="Infinity"/>
+                  </VBox>
+                  <VBox fx:id="boxKayak" spacing="5" visible="false" managed="false">
+                     <Label text="Capacidad del kayak"/>
+                     <TextField fx:id="txtCapacidadKayak" promptText="Cantidad de personas"/>
+                     <Label text="Tipo de kayak"/>
+                     <ComboBox fx:id="comboTipoKayak" promptText="Seleccionar tipo" maxWidth="Infinity"/>
+                  </VBox>
+                  <VBox fx:id="boxCamping" spacing="5" visible="false" managed="false">
+                     <Label text="Capacidad de carpas (0 a 6)"/>
+                     <TextField fx:id="txtCapacidadCarpas" promptText="Cantidad de carpas"/>
+                     <Label text="Cantidad de sacos de dormir"/>
+                     <TextField fx:id="txtCantidadSacos" promptText="Cantidad de sacos"/>
+                     <Label text="Clasificación"/>
+                     <ComboBox fx:id="comboClasificacion" promptText="Seleccionar clasificación" maxWidth="Infinity"/>
+                  </VBox>
+                  <Label fx:id="lblTipoAyuda" text="Seleccione un tipo de equipo para ver sus datos." wrapText="true" styleClass="ayuda"/>
+               </VBox>
+
+               <HBox spacing="8">
+                  <Button text="Registrar" onAction="#registrarArriendo" styleClass="boton-principal" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                  <Button text="Limpiar" onAction="#limpiarFormulario" styleClass="boton-secundario" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+               </HBox>
+            </VBox>
+         </VBox>
+
+         <VBox spacing="10" HBox.hgrow="ALWAYS">
+            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="barra-listado">
+               <Label text="Lista de Arriendos" styleClass="titulo-listado"/>
+               <Region HBox.hgrow="ALWAYS"/>
+               <TextField fx:id="txtBuscar" promptText="Buscar por cliente o código..." prefWidth="260"/>
+               <Button text="Listar todos" onAction="#cargarArriendos" styleClass="boton-secundario"/>
+            </HBox>
+
+            <TableView fx:id="tablaArriendos" VBox.vgrow="ALWAYS"
+                       columnResizePolicy="CONSTRAINED_RESIZE_POLICY">
+               <columns>
+                  <TableColumn fx:id="colCodigo" text="ID" prefWidth="85"/>
+                  <TableColumn fx:id="colCliente" text="Cliente" prefWidth="145"/>
+                  <TableColumn fx:id="colTipo" text="Tipo de Equipo" prefWidth="125"/>
+                  <TableColumn fx:id="colMarca" text="Marca" prefWidth="95"/>
+                  <TableColumn fx:id="colModelo" text="Modelo" prefWidth="105"/>
+                  <TableColumn fx:id="colInicio" text="Fecha Inicio" prefWidth="110"/>
+                  <TableColumn fx:id="colTermino" text="Fecha Término" prefWidth="115"/>
+                  <TableColumn fx:id="colEstado" text="Estado" prefWidth="95"/>
+                  <TableColumn fx:id="colValor" text="Valor" prefWidth="100"/>
+               </columns>
+               <placeholder><Label text="No hay arriendos registrados"/></placeholder>
+            </TableView>
+
+            <HBox spacing="8" alignment="CENTER_RIGHT">
+               <Button text="Avanzar Estado" onAction="#avanzarEstado" styleClass="boton-principal"/>
+               <Button text="Eliminar" onAction="#eliminarArriendo" styleClass="boton-secundario"/>
+               <Button text="Modificar" onAction="#modificarArriendo" styleClass="boton-secundario"/>
+            </HBox>
+         </VBox>
+      </HBox>
    </center>
+
+   <bottom>
+      <HBox alignment="CENTER_LEFT" styleClass="pie">
+         <padding><Insets top="8" right="20" bottom="12" left="20"/></padding>
+         <Label text="Vive la aventura con nosotros" styleClass="frase"/>
+         <Region HBox.hgrow="ALWAYS"/>
+         <Label text="Sistema de arriendo de equipos" styleClass="pie-texto"/>
+      </HBox>
+   </bottom>
 </BorderPane>
