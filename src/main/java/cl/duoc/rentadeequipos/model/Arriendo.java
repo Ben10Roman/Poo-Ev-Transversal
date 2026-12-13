@@ -1,6 +1,17 @@
 package cl.duoc.rentadeequipos.model;
 
 public abstract class Arriendo {
+    public static final java.util.List<String> ESTADOS = java.util.List.of(
+            "Solicitado", "Preparado", "Entregado", "Devuelto"
+    );
+    public static boolean esEstadoFinal(String estado) {
+        return ESTADOS.get(ESTADOS.size() - 1).equals(estado);
+    }
+    public static String siguienteEstado(String estado) {
+        int i = ESTADOS.indexOf(estado);
+        return i < 0 || i == ESTADOS.size() - 1 ? null : ESTADOS.get(i + 1);
+    }
+
     private String codigoArriendo;
     private Cliente clienteAsociado;
     private String fechaInicio;
