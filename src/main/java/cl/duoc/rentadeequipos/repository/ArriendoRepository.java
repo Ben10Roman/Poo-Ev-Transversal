@@ -24,6 +24,7 @@ public class ArriendoRepository {
         boolean resp = false;
         try{
             coneLocal = new Conexion().getCone();
+            if (coneLocal == null) return false;
             String sql = "INSERT INTO arriendo VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
             PreparedStatement ps = coneLocal.prepareStatement(sql);
 
@@ -74,7 +75,7 @@ public class ArriendoRepository {
         }catch (Exception ex){
             System.err.println( ex.getMessage() );
         }finally {
-            coneLocal.close();
+            if (coneLocal != null) coneLocal.close();
         }
         return resp;
     }
@@ -83,7 +84,8 @@ public class ArriendoRepository {
         boolean resp = false;
         try{
             coneLocal = new Conexion().getCone();
-            String sql = "UPDATE arriendo SET codigo_cliente=?, tipo_arriendo=?, fecha_inicio=?, fecha_termino=?, estado=?, marca=?, modelo=?, talla_marco=?, tipo_bicicleta=?, capacidad=?, tipo_kayak=?, capacidad_carpa=?, cantidad_sacos=?, clasificacion=? WHERE codigo_arriendo=?";
+            if (coneLocal == null) return false;
+            String sql = "UPDATE arriendo SET codigo_cliente=?, tipo_arriendo=?, fecha_inicio=?, fecha_termino=?, estado=?, marca=?, modelo=?, talla_marco=?, tipo_bicicleta=?, capacidad=?, tipo_kayak=?, capacidad_carpa=?, cantidad_sacos=?, clasificacion=? WHERE codigo_arriendo=? AND estado=? AND estado<>?";
             PreparedStatement ps = coneLocal.prepareStatement(sql);
 
             ps.setInt(1, a.getClienteAsociado().getCodigoCliente());
@@ -93,6 +95,8 @@ public class ArriendoRepository {
             ps.setString(6, a.getMarca());
             ps.setString(7, a.getModelo());
             ps.setString(15, a.getCodigoArriendo());
+            ps.setString(16, a.getEstado());
+            ps.setString(17, Arriendo.ESTADOS.get(Arriendo.ESTADOS.size()-1));
 
             if(a instanceof ArriendoBicicleta b){
                 ps.setString(2, "Bicicleta");
@@ -132,7 +136,7 @@ public class ArriendoRepository {
         }catch (Exception ex){
             System.err.println( ex.getMessage() );
         }finally {
-            coneLocal.close();
+            if (coneLocal != null) coneLocal.close();
         }
         return resp;
     }
@@ -141,9 +145,11 @@ public class ArriendoRepository {
         boolean resp = false;
         try{
             coneLocal = new Conexion().getCone();
-            String sql = "DELETE FROM arriendo WHERE codigo_arriendo=?";
+            if (coneLocal == null) return false;
+            String sql = "DELETE FROM arriendo WHERE codigo_arriendo=? AND estado<>?";
             PreparedStatement ps = coneLocal.prepareStatement(sql);
             ps.setString(1, codigoArriendo );
+            ps.setString(2, Arriendo.ESTADOS.get(Arriendo.ESTADOS.size()-1));
 
             int i = ps.executeUpdate();
             if(i==1){
@@ -152,7 +158,7 @@ public class ArriendoRepository {
         }catch (Exception ex){
             System.err.println( ex.getMessage() );
         }finally {
-            coneLocal.close();
+            if (coneLocal != null) coneLocal.close();
         }
         return resp;
     }
@@ -206,7 +212,7 @@ public class ArriendoRepository {
         }catch (Exception ex){
             System.err.println( ex.getMessage() );
         }finally {
-            coneLocal.close();
+            if (coneLocal != null) coneLocal.close();
         }
         return arriendos;
     }
@@ -256,9 +262,33 @@ public class ArriendoRepository {
         }catch (Exception ex){
             System.err.println( ex.getMessage() );
         }finally {
-            coneLocal.close();
+            if (coneLocal != null) coneLocal.close();
         }
         return a;
+    }
+
+
+    // Avanza exactamente un estado y verifica el estado previo en el UPDATE (operación atómica).
+    public boolean avanzarEstado(String codigoArriendo, String estadoActual, String estadoSiguiente) throws SQLException {
+        if (!java.util.Objects.equals(Arriendo.siguienteEstado(estadoActual), estadoSiguiente)) {
+            return false;
+        }
+        boolean resp = false;
+        try {
+            coneLocal = new Conexion().getCone();
+            if (coneLocal == null) return false;
+            String sql = "UPDATE arriendo SET estado=? WHERE codigo_arriendo=? AND estado=?";
+            PreparedStatement ps = coneLocal.prepareStatement(sql);
+            ps.setString(1, estadoSiguiente);
+            ps.setString(2, codigoArriendo);
+            ps.setString(3, estadoActual);
+            resp = ps.executeUpdate() == 1;
+        } catch (Exception ex) {
+            System.err.println(ex.getMessage());
+        } finally {
+            if (coneLocal != null) coneLocal.close();
+        }
+        return resp;
     }
 
 }

@@ -14,7 +14,6 @@ public class ClienteRepository {
 
     public ClienteRepository() {
     }
-
     public Boolean registrarCliente(Cliente c) throws SQLException{
 
         boolean resp = false;
@@ -40,7 +39,7 @@ public class ClienteRepository {
         }catch (Exception ex){
             System.err.println(ex.getMessage());
         }finally {
-            coneLocal.close();
+            if (coneLocal != null) coneLocal.close();
         }
         return resp;
     }
@@ -71,7 +70,7 @@ public class ClienteRepository {
         }catch (Exception ex) {
             System.err.println(ex.getMessage());
         }finally {
-            coneLocal.close();
+            if (coneLocal != null) coneLocal.close();
         }
         return resp;
     }
@@ -99,7 +98,7 @@ public class ClienteRepository {
         }catch (Exception ex) {
             System.err.println(ex.getMessage());
         }finally {
-            coneLocal.close();
+            if (coneLocal != null) coneLocal.close();
         }
         return resp;
     }
@@ -132,7 +131,7 @@ public class ClienteRepository {
             System.err.println(ex.getMessage());
 
         }finally {
-            coneLocal.close();
+            if (coneLocal != null) coneLocal.close();
         }
         return clientes;
 
@@ -169,7 +168,7 @@ public class ClienteRepository {
             System.err.println(ex.getMessage());
 
         }finally {
-            coneLocal.close();
+            if (coneLocal != null) coneLocal.close();
         }
         return c;
     }

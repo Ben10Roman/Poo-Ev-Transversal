@@ -50,8 +50,6 @@ public class Cliente {
 
     @Override
     public String toString() {
-        return "Cliente{" +
-                "nombreCliente='" + nombreCliente + '\'' +
-                '}';
+        return codigoCliente + " - " + nombreCliente;
     }
 }
