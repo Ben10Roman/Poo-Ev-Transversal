@@ -9,5 +9,7 @@ module cl.duoc.rentadeequipos {
     requires mysql.connector.j;
 
     opens cl.duoc.rentadeequipos to javafx.fxml;
+    opens cl.duoc.rentadeequipos.controller to javafx.fxml;
+    opens cl.duoc.rentadeequipos.model to javafx.base;
     exports cl.duoc.rentadeequipos;
 }
