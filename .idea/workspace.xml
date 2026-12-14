@@ -4,7 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef9f15e7-c1ba-42fe-bcf2-c920d351bc56" name="Changes" comment="" />
+    <list default="true" id="18980f1b-1dd8-4a9d-885e-026a660f1390" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -18,10 +18,10 @@
     </option>
   </component>
   <component name="ProjectColorInfo"><![CDATA[{
-  "associatedIndex": 1,
+  "associatedIndex": 7,
   "fromUser": false
 }]]></component>
-  <component name="ProjectId" id="3NRUfcxmf0iCUonpRZR2LO6X8Ue" />
+  <component name="ProjectId" id="3NRXnPnRgyKkDoCHAN36xj4ZFUJ" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
@@ -31,27 +31,24 @@
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
     "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "C:/Users/usuario/Downloads/Renta_de_equipos_repository",
-    "settings.editor.selected.configurable": "preferences.lookFeel"
+    "last_opened_file_path": "C:/Users/franc/Downloads/Renta_de_equipos_controller2/Renta_de_equipos_controller2"
   }
 }]]></component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-30f59d01ecdd-34e2839f716b-intellij.indexing.shared.core-IU-262.9437.185" />
-        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-IU-262.9437.185" />
+        <option value="bundled-jdk-30f59d01ecdd-ac68fc9d2b05-intellij.indexing.shared.core-IU-263.7307.353" />
       </set>
     </attachedChunks>
   </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
-      <changelist id="ef9f15e7-c1ba-42fe-bcf2-c920d351bc56" name="Changes" comment="" />
-      <created>1797209478080</created>
+      <changelist id="18980f1b-1dd8-4a9d-885e-026a660f1390" name="Changes" comment="" />
+      <created>1797211020476</created>
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
-      <updated>1797209478080</updated>
+      <updated>1797211020476</updated>
     </task>
     <servers />
   </component>

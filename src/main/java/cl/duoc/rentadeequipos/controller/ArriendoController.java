@@ -302,4 +302,236 @@ public class ArriendoController {
         textFieldCorreo.setText(c.getCorreo());
     }
 
+    // =====================================================================
+    //  FORMULARIO
+    // =====================================================================
+
+    // Lee y valida los datos del arriendo (el estado lo pone quien llama)
+    private Arriendo leerArriendo(String codigo, Cliente cliente) throws Exception {
+        String tipo = comboBoxTipoArriendo.getValue();
+        if (tipo == null) {
+            throw new Exception("Seleccione el tipo de arriendo.");
+        }
+
+        String inicio = texto(textFieldFechaInicio, "la fecha de inicio", 10);
+        String termino = texto(textFieldFechaTermino, "la fecha de término", 10);
+        try {
+            if (LocalDate.parse(termino).isBefore(LocalDate.parse(inicio))) {
+                throw new Exception("La fecha de término no puede ser anterior a la de inicio.");
+            }
+        } catch (DateTimeParseException e) {
+            throw new Exception("Las fechas deben tener el formato AAAA-MM-DD.");
+        }
+
+        String marca = texto(textFieldMarca, "la marca", 50);
+        String modelo = texto(textFieldModelo, "el modelo", 50);
+
+        if (tipo.equals("Bicicleta")) {
+            String talla = texto(textFieldTallaMarco, "la talla del marco", 20);
+            String tipoBici = texto(textFieldTipoBicicleta, "el tipo de bicicleta", 50);
+            return new ArriendoBicicleta(codigo, cliente, inicio, termino, null, marca, modelo, null, talla, tipoBici);
+        }
+        if (tipo.equals("Kayak")) {
+            int capacidad = entero(textFieldCapacidadKayak, "la capacidad del kayak");
+            String tipoKayak = texto(textFieldTipoKayak, "el tipo de kayak", 50);
+            return new ArriendoKayak(codigo, cliente, inicio, termino, null, marca, modelo, null, capacidad, tipoKayak);
+        }
+        int carpas = entero(textFieldCapacidadCarpas, "la capacidad de carpas");
+        int sacos = entero(textFieldCantidadSacos, "la cantidad de sacos");
+        String clasificacion = texto(textFieldClasificacion, "la clasificación", 50);
+        return new ArriendoCamping(codigo, cliente, inicio, termino, null, marca, modelo, null, carpas, sacos, clasificacion);
+    }
+
+    private void cargarFormulario(Arriendo a) {
+        textFieldCodigoArriendo.setText(a.getCodigoArriendo());
+        comboBoxEstado.setValue(a.getEstado());
+        textFieldFechaInicio.setText(a.getFechaInicio());
+        textFieldFechaTermino.setText(a.getFechaTermino());
+        textFieldMarca.setText(a.getMarca());
+        textFieldModelo.setText(a.getModelo());
+        comboBoxCliente.setValue(null);
+        mostrarCliente(a.getClienteAsociado());
+
+        if (a instanceof ArriendoBicicleta b) {
+            comboBoxTipoArriendo.setValue("Bicicleta");
+            textFieldTallaMarco.setText(b.getTallaMarco());
+            textFieldTipoBicicleta.setText(b.getTipoBicicleta());
+        } else if (a instanceof ArriendoKayak k) {
+            comboBoxTipoArriendo.setValue("Kayak");
+            textFieldCapacidadKayak.setText("" + k.getCapacidad());
+            textFieldTipoKayak.setText(k.getTipoKayak());
+        } else if (a instanceof ArriendoCamping c) {
+            comboBoxTipoArriendo.setValue("Camping");
+            textFieldCapacidadCarpas.setText("" + c.getCapacidadCarpas());
+            textFieldCantidadSacos.setText("" + c.getCantidadSacos());
+            textFieldClasificacion.setText(c.getClasificacion());
+        }
+    }
+
+    private void limpiarFormulario() {
+        textFieldCodigoArriendo.clear();
+        textFieldFechaInicio.clear();
+        textFieldFechaTermino.clear();
+        textFieldMarca.clear();
+        textFieldModelo.clear();
+        textFieldCodigoCliente.clear();
+        textFieldNombreCliente.clear();
+        textFieldTelefono.clear();
+        textFieldCorreo.clear();
+        textFieldTallaMarco.clear();
+        textFieldTipoBicicleta.clear();
+        textFieldCapacidadKayak.clear();
+        textFieldTipoKayak.clear();
+        textFieldCapacidadCarpas.clear();
+        textFieldCantidadSacos.clear();
+        textFieldClasificacion.clear();
+
+        comboBoxCliente.setValue(null);
+        comboBoxCliente.setSkin(new ComboBoxListViewSkin<>(comboBoxCliente));
+        comboBoxTipoArriendo.setValue(null);
+        comboBoxTipoArriendo.setSkin(new ComboBoxListViewSkin<>(comboBoxTipoArriendo));
+        comboBoxEstado.setValue(Arriendo.ESTADOS.get(0));   // un arriendo nuevo parte en el primer estado
+    }
+
+    // =====================================================================
+    //  R1: BLOQUEOS EN LA PANTALLA
+    // =====================================================================
+
+    private boolean estaEnUltimoEstado() {
+        Arriendo a = tableViewArriendos.getSelectionModel().getSelectedItem();
+        return a != null && Arriendo.esEstadoFinal(a.getEstado());
+    }
+
+    private void actualizarBotones() {
+        Arriendo a = tableViewArriendos.getSelectionModel().getSelectedItem();
+        boolean haySeleccion = a != null;
+        boolean ultimo = estaEnUltimoEstado();
+
+        buttonGuardar.setDisable(haySeleccion);
+        buttonEditar.setDisable(!haySeleccion || ultimo);
+        buttonEliminar.setDisable(!haySeleccion || ultimo);
+        buttonAvanzar.setDisable(!haySeleccion || Arriendo.siguienteEstado(a.getEstado()) == null);
+
+        // el estado nunca se puede elegir a mano
+        comboBoxEstado.setDisable(true);
+        // el código del arriendo es la clave: no se cambia al editar
+        textFieldCodigoArriendo.setDisable(haySeleccion);
+
+        // en el último estado todo el formulario queda bloqueado
+        textFieldFechaInicio.setDisable(ultimo);
+        textFieldFechaTermino.setDisable(ultimo);
+        textFieldMarca.setDisable(ultimo);
+        textFieldModelo.setDisable(ultimo);
+        comboBoxTipoArriendo.setDisable(ultimo);
+        comboBoxCliente.setDisable(ultimo);
+        textFieldCodigoCliente.setDisable(ultimo);
+        textFieldNombreCliente.setDisable(ultimo);
+        textFieldTelefono.setDisable(ultimo);
+        textFieldCorreo.setDisable(ultimo);
+        actualizarCamposTipo();
+    }
+
+    // Solo se activan los campos del tipo de equipo elegido
+    private void actualizarCamposTipo() {
+        String tipo = comboBoxTipoArriendo.getValue();
+        boolean ultimo = estaEnUltimoEstado();
+        boolean bici = "Bicicleta".equals(tipo) && !ultimo;
+        boolean kayak = "Kayak".equals(tipo) && !ultimo;
+        boolean camping = "Camping".equals(tipo) && !ultimo;
+
+        textFieldTallaMarco.setDisable(!bici);
+        textFieldTipoBicicleta.setDisable(!bici);
+        textFieldCapacidadKayak.setDisable(!kayak);
+        textFieldTipoKayak.setDisable(!kayak);
+        textFieldCapacidadCarpas.setDisable(!camping);
+        textFieldCantidadSacos.setDisable(!camping);
+        textFieldClasificacion.setDisable(!camping);
+    }
+
+    // =====================================================================
+    //  TABLA Y AUXILIARES
+    // =====================================================================
+
+    private void configurarColumnas() {
+        colCodigoArriendo.setCellValueFactory(new PropertyValueFactory<>("codigoArriendo"));
+        colCliente.setCellValueFactory(fila -> new SimpleStringProperty("" + fila.getValue().getClienteAsociado()));
+        colTipo.setCellValueFactory(fila -> new SimpleStringProperty(tipoDe(fila.getValue())));
+        colFechaInicio.setCellValueFactory(new PropertyValueFactory<>("fechaInicio"));
+        colFechaTermino.setCellValueFactory(new PropertyValueFactory<>("fechaTermino"));
+        colEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
+        colValor.setCellValueFactory(fila -> new SimpleStringProperty(
+                String.format("$ %,.0f", Double.parseDouble(fila.getValue().getValor()))));
+
+        // cada estado tiene su color
+        colEstado.setCellFactory(columna -> new TableCell<Arriendo, String>() {
+            @Override
+            protected void updateItem(String estado, boolean vacio) {
+                super.updateItem(estado, vacio);
+                setText(vacio ? null : estado);
+                setStyle("");
+                if (!vacio && estado != null) {
+                    if (estado.equals("Solicitado")) {
+                        setStyle("-fx-background-color: #f3ead2; -fx-text-fill: #6b5518;");   // arena
+                    } else if (estado.equals("Preparado")) {
+                        setStyle("-fx-background-color: #d6edf0; -fx-text-fill: #145a66;");   // azul laguna
+                    } else if (estado.equals("Entregado")) {
+                        setStyle("-fx-background-color: #d9ecd6; -fx-text-fill: #25592f;");   // verde bosque
+                    } else if (estado.equals("Devuelto")) {
+                        setStyle("-fx-background-color: #e4e2da; -fx-text-fill: #4a4a40;");   // piedra (cerrado)
+                    }
+                }
+            }
+        });
+    }
+
+    // Vuelve a leer la tabla y deja seleccionado el arriendo con ese código
+    private void recargar(String codigo) {
+        listar();
+        for (Arriendo a : tableViewArriendos.getItems()) {
+            if (a.getCodigoArriendo().equals(codigo)) {
+                tableViewArriendos.getSelectionModel().select(a);
+                break;
+            }
+        }
+    }
+
+    private String tipoDe(Arriendo a) {
+        if (a instanceof ArriendoBicicleta) {
+            return "Bicicleta";
+        }
+        if (a instanceof ArriendoKayak) {
+            return "Kayak";
+        }
+        return "Camping";
+    }
+
+    // Texto obligatorio y con el largo máximo que permite la columna en el SQL
+    private String texto(TextField campo, String nombre, int maximo) throws Exception {
+        String valor = campo.getText().trim();
+        if (valor.isEmpty()) {
+            throw new Exception("Ingrese " + nombre + ".");
+        }
+        if (valor.length() > maximo) {
+            throw new Exception("Es demasiado largo: " + nombre + " (máximo " + maximo + " caracteres).");
+        }
+        return valor;
+    }
+
+    // Número entero (0 o mayor)
+    private int entero(TextField campo, String nombre) throws Exception {
+        String valor = texto(campo, nombre, 10);
+        try {
+            int numero = Integer.parseInt(valor);
+            if (numero < 0) {
+                throw new Exception("El número de " + nombre + " no puede ser negativo.");
+            }
+            return numero;
+        } catch (NumberFormatException e) {
+            throw new Exception("Ingrese un número entero en " + nombre + ".");
+        }
+    }
+
+    private void mensaje(String texto) {
+        labelMensaje.setText(texto);
+    }
 }
